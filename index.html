@@ -158,7 +158,7 @@ let PASS="";try{PASS=localStorage.getItem("wh_pass")||""}catch(e){}
 let pending=0;
 async function api(op,extra){
   const r=await fetch(API_URL,{method:"POST",body:JSON.stringify({op,pass:PASS,...extra})});
-  const j=await r.json();
+  let j;try{j=await r.json()}catch(_){throw new Error("bad reply from script")}
   if(j.error==="auth"){showGate("Wrong passcode, please try again");throw new Error("auth")}
   if(j.error)throw new Error(j.error);
   return j}
@@ -168,7 +168,7 @@ $("gpass").addEventListener("keydown",e=>{if(e.key==="Enter")$("gbtn").click()})
 async function poll(){
   if(pending>0||!PASS)return;
   try{const j=await api("list");if(pending>0)return;B=j.items;loaded=true;setMsg("Synced.");render()}
-  catch(e){if(e.message!=="auth")setMsg("Can’t reach the server. Retrying…")}}
+  catch(e){if(e.message!=="auth")setMsg("Can’t reach the server ("+e.message+"). Retrying…")}}
 const wr=async fn=>{pending++;try{await fn()}finally{pending--;poll()}};
 db={collection:()=>({add:d=>{B.push({...d,id:"tmp"+Date.now()});render();return wr(()=>api("add",{data:d}))}}),
  doc:p=>{const id=p.split("/")[1];return{

@@ -84,7 +84,7 @@ button.pri{background:var(--acc);color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.25);
 <label class="w" style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="fnodate" style="width:auto"> No date yet (to reschedule)</label>
 <select id="fpaid" class="w"><option value="unpaid">Payment: Unpaid</option><option value="deposit">Payment: Deposit paid</option><option value="paid">Payment: Paid</option><option value="foc">Payment: FOC</option></select>
 <button class="pri w" id="save">Add booking</button><button class="w" id="cancel" style="display:none">Cancel edit</button>
-</div><div class="msg" id="msg">Connecting… (page v3)</div></div>
+</div><div class="msg" id="msg">Connecting… (page v4)</div></div>
 <div class="panel" id="resched" style="display:none"><h2>To reschedule</h2><div id="rlist"></div></div>
 <div style="text-align:center;font-size:30px;margin:18px 0 8px;letter-spacing:6px">🐱🐶🐰🐹🦊🐻</div>
 <script>
@@ -156,9 +156,17 @@ $("prev").onclick=()=>{view.setMonth(view.getMonth()-1);render()};$("next").oncl
 const API_URL="https://script.google.com/macros/s/AKfycbxTUF7nK35c74bKod9CUlCt7UDmsePVMMGbIvkoBI2hQwL_IhJ9Uwe6HO33a7KG3O2X/exec";
 let PASS="";try{PASS=localStorage.getItem("wh_pass")||""}catch(e){}
 let pending=0;
+function jsonp(params){return new Promise((res,rej)=>{
+  const cb="cb"+Date.now()+Math.floor(Math.random()*1e6),s=document.createElement("script");
+  const clean=()=>{clearTimeout(t);delete window[cb];s.remove()};
+  const t=setTimeout(()=>{clean();rej(new Error("timeout"))},25000);
+  window[cb]=d=>{clean();res(d)};
+  s.onerror=()=>{clean();rej(new Error("script blocked or unreachable"))};
+  s.src=API_URL+"?"+new URLSearchParams({...params,callback:cb});
+  document.head.appendChild(s)})}
 async function api(op,extra){
-  const r=await fetch(API_URL,{method:"POST",body:JSON.stringify({op,pass:PASS,...extra})});
-  let j;try{j=await r.json()}catch(_){throw new Error("bad reply from script")}
+  const p={op,pass:PASS};if(extra&&extra.id)p.id=extra.id;if(extra&&extra.data)p.data=JSON.stringify(extra.data);
+  const j=await jsonp(p);
   if(j.error==="auth"){showGate("Wrong passcode, please try again");throw new Error("auth")}
   if(j.error)throw new Error(j.error);
   return j}
@@ -168,7 +176,7 @@ $("gpass").addEventListener("keydown",e=>{if(e.key==="Enter")$("gbtn").click()})
 async function poll(){
   if(pending>0||!PASS)return;
   try{const j=await api("list");if(pending>0)return;B=j.items;loaded=true;setMsg("Synced.");render()}
-  catch(e){if(e.message!=="auth")setMsg("Can’t reach the server ["+e.message+"] (page v3). Retrying…")}}
+  catch(e){if(e.message!=="auth")setMsg("Can’t reach the server ["+e.message+"] (page v4). Retrying…")}}
 const wr=async fn=>{pending++;try{await fn()}finally{pending--;poll()}};
 db={collection:()=>({add:d=>{B.push({...d,id:"tmp"+Date.now()});render();return wr(()=>api("add",{data:d}))}}),
  doc:p=>{const id=p.split("/")[1];return{

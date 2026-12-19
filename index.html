@@ -84,7 +84,7 @@ button.pri{background:var(--acc);color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.25);
 <label class="w" style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="fnodate" style="width:auto"> No date yet (to reschedule)</label>
 <select id="fpaid" class="w"><option value="unpaid">Payment: Unpaid</option><option value="deposit">Payment: Deposit paid</option><option value="paid">Payment: Paid</option><option value="foc">Payment: FOC</option></select>
 <button class="pri w" id="save">Add booking</button><button class="w" id="cancel" style="display:none">Cancel edit</button>
-</div><div class="msg" id="msg">Connecting…</div></div>
+</div><div class="msg" id="msg">Connecting… (page v3)</div></div>
 <div class="panel" id="resched" style="display:none"><h2>To reschedule</h2><div id="rlist"></div></div>
 <div style="text-align:center;font-size:30px;margin:18px 0 8px;letter-spacing:6px">🐱🐶🐰🐹🦊🐻</div>
 <script>
@@ -168,7 +168,7 @@ $("gpass").addEventListener("keydown",e=>{if(e.key==="Enter")$("gbtn").click()})
 async function poll(){
   if(pending>0||!PASS)return;
   try{const j=await api("list");if(pending>0)return;B=j.items;loaded=true;setMsg("Synced.");render()}
-  catch(e){if(e.message!=="auth")setMsg("Can’t reach the server ("+e.message+"). Retrying…")}}
+  catch(e){if(e.message!=="auth")setMsg("Can’t reach the server ["+e.message+"] (page v3). Retrying…")}}
 const wr=async fn=>{pending++;try{await fn()}finally{pending--;poll()}};
 db={collection:()=>({add:d=>{B.push({...d,id:"tmp"+Date.now()});render();return wr(()=>api("add",{data:d}))}}),
  doc:p=>{const id=p.split("/")[1];return{

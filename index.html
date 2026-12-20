@@ -84,7 +84,7 @@ button.pri{background:var(--acc);color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.25);
 <label class="w" style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="fnodate" style="width:auto"> No date yet (to reschedule)</label>
 <select id="fpaid" class="w"><option value="unpaid">Payment: Unpaid</option><option value="deposit">Payment: Deposit paid</option><option value="paid">Payment: Paid</option><option value="foc">Payment: FOC</option></select>
 <button class="pri w" id="save">Add booking</button><button class="w" id="cancel" style="display:none">Cancel edit</button>
-</div><div class="msg" id="msg">Connecting… (page v4)</div></div>
+</div><div class="msg" id="msg">Connecting… (page v5)</div></div>
 <div class="panel" id="resched" style="display:none"><h2>To reschedule</h2><div id="rlist"></div></div>
 <div style="text-align:center;font-size:30px;margin:18px 0 8px;letter-spacing:6px">🐱🐶🐰🐹🦊🐻</div>
 <script>
@@ -131,8 +131,8 @@ function render(){
   $("seltitle").textContent=new Date(sel+"T00:00:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
   const l=$("list");l.textContent="";const td=(by[sel]||[]).slice().sort(cmp);
   if(!td.length)l.appendChild(mk("div","empty","No bookings this day 🐾"));td.forEach(b=>l.appendChild(row(b)));
-  const rl=$("rlist");rl.textContent="";const rs=B.filter(b=>!b.date);$("resched").style.display=rs.length?"":"none";rs.forEach(b=>rl.appendChild(row(b)));const ag=$("agenda");ag.textContent="";const ks=Object.keys(by).filter(k=>k.startsWith(pre)).sort();
-  if(!ks.length)ag.appendChild(mk("div","empty","No bookings this month 🐾"));
+  const rl=$("rlist");rl.textContent="";const rs=B.filter(b=>!b.date);$("resched").style.display=rs.length?"":"none";rs.forEach(b=>rl.appendChild(row(b)));const ag=$("agenda");ag.textContent="";const todayK=key(new Date()),ks=Object.keys(by).filter(k=>k.startsWith(pre)&&k>=todayK).sort();
+  if(!ks.length)ag.appendChild(mk("div","empty","No upcoming bookings this month 🐾"));
   ks.forEach(k=>{ag.appendChild(mk("div","dh",new Date(k+"T00:00:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short"})));by[k].slice().sort(cmp).forEach(b=>ag.appendChild(row(b)))});
 }
 function reset(){editing=null;["fname","ftime","fpax","fcontact","fnote"].forEach(i=>$(i).value="");$("fdate").value=sel;$("fnodate").checked=false;$("fpaid").value="unpaid";$("fplat").selectedIndex=0;
@@ -176,7 +176,7 @@ $("gpass").addEventListener("keydown",e=>{if(e.key==="Enter")$("gbtn").click()})
 async function poll(){
   if(pending>0||!PASS)return;
   try{const j=await api("list");if(pending>0)return;B=j.items;loaded=true;setMsg("Synced.");render()}
-  catch(e){if(e.message!=="auth")setMsg("Can’t reach the server ["+e.message+"] (page v4). Retrying…")}}
+  catch(e){if(e.message!=="auth")setMsg("Can’t reach the server ["+e.message+"] (page v5). Retrying…")}}
 const wr=async fn=>{pending++;try{await fn()}finally{pending--;poll()}};
 db={collection:()=>({add:d=>{B.push({...d,id:"tmp"+Date.now()});render();return wr(()=>api("add",{data:d}))}}),
  doc:p=>{const id=p.split("/")[1];return{
